@@ -123,6 +123,15 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
 .addflow-keypad{margin:16px -22px 0;background:var(--muted);padding:10px 10px calc(20px + env(safe-area-inset-bottom,0));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .addflow-keypad button{height:54px;border-radius:16px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(46,43,37,0.08);border:none;font-family:var(--font);color:var(--t1)}
 .addflow-keypad button.backspace{background:transparent;box-shadow:none;color:var(--t1)}
+.pay-title{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin:22px 0 4px;text-align:center}
+.pay-sub{font-size:13px;color:var(--t3);text-align:center;margin-bottom:18px}
+.pay-tiles{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.pay-tile{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:2px solid transparent;border-radius:20px;padding:16px 18px;cursor:pointer;font-family:var(--font);color:var(--t1);text-align:left}
+.pay-tile:active,.pay-tile.on{background:var(--accent-light);border-color:var(--accent)}
+.pay-tile .ic{width:46px;height:46px;border-radius:14px;background:var(--accent-light);color:var(--accent-dark);display:flex;align-items:center;justify-content:center;flex:none}
+.pay-tile .tx{flex:1;font-size:17px;font-weight:800}
+.pay-tile .tx small{display:block;font-size:12px;font-weight:500;color:var(--t3);margin-top:2px}
+.pay-pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-light);color:var(--accent-dark);border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;font-family:var(--font);cursor:pointer}
 .addflow-summary{text-align:center;margin:14px 0 22px}
 .addflow-summary-amt{font-size:40px;font-weight:800;letter-spacing:-0.02em;line-height:1}
 .addflow-summary-reason{font-size:14px;color:var(--t2);margin-top:6px}
@@ -636,6 +645,18 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
     <div class="sheet">
       <div class="grab"></div>
 
+      <!-- STEP 0 — how was it paid (Cash / UPI / Card) -->
+      <div id="addflow-step0" style="display:none">
+        <div class="addflow-top">
+          <span class="addflow-cat-pill" style="margin-top:0"><span class="av" id="addflow-s0-catav">F</span><span class="nm" id="addflow-s0-catlbl">Food</span></span>
+          <span class="addflow-step-lbl" id="addflow-lbl0">Step 1 of 3</span>
+          <button type="button" class="addflow-iconbtn" onclick="closeSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="2.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
+        <div class="pay-title">How did you pay?</div>
+        <div class="pay-sub">Choose one to continue</div>
+        <div class="pay-tiles" id="addflow-paytiles"></div>
+      </div>
+
       <!-- STEP 1 — category, amount (custom keypad), reason -->
       <div id="addflow-step1">
         <div class="addflow-top">
@@ -643,11 +664,13 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
             <span class="av" id="addflow-cat-av">F</span>
             <span class="nm" id="addflow-cat-label">Food</span>
           </button>
-          <span class="addflow-step-lbl">Step 1 of 2</span>
+          <span class="addflow-step-lbl" id="addflow-lbl1">Step 2 of 3</span>
           <button type="button" class="addflow-iconbtn" onclick="closeSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="2.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
 
         <div class="addflow-cat-picker" id="addflow-cat-picker" style="display:none"></div>
+
+        <div style="text-align:center;margin-top:12px"><button type="button" class="pay-pill" id="addflow-paypill" onclick="goToStep0()"></button></div>
 
         <div class="addflow-amt-card"><div class="addflow-amt" id="addflow-amt-display">₹0<span class="addflow-cursor"></span></div></div>
 
@@ -681,7 +704,7 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
       <div id="addflow-step2" style="display:none">
         <div class="addflow-top">
           <button type="button" class="addflow-iconbtn" onclick="goToStep1()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
-          <span class="addflow-step-lbl">Step 2 of 2</span>
+          <span class="addflow-step-lbl" id="addflow-lbl2">Step 3 of 3</span>
           <span style="width:36px"></span>
         </div>
 
@@ -700,8 +723,8 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
         </div>
         <div class="addflow-daystrip" id="addflow-daystrip"></div>
 
-        <div class="label-strong" style="margin:4px 0 8px">Paid with <span style="font-weight:400;color:var(--t3)">· optional</span></div>
-        <div class="chips" id="addflow-pay" style="margin-bottom:14px"></div>
+        <div id="addflow-pay-wrap"><div class="label-strong" style="margin:4px 0 8px">Paid with</div>
+        <div class="chips" id="addflow-pay" style="margin-bottom:14px"></div></div>
 
         <div class="label-strong" style="margin:4px 0 8px">Note <span style="font-weight:400;color:var(--t3)">· optional</span></div>
         <textarea class="field" id="addflow-note" placeholder="Add a note…" style="min-height:70px;resize:none;font-family:var(--font);width:100%"></textarea>
@@ -719,6 +742,15 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
   </div>
 
   <!-- ═══════════ OWED ADD/EDIT SHEET ═══════════ -->
+  <div class="overlay" id="payfirst-overlay" onclick="if(event.target===this)closePayFirst()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="pay-title" id="payfirst-title" style="margin-top:8px">How did you pay?</div>
+      <div class="pay-sub" id="payfirst-sub">Choose one to continue</div>
+      <div class="pay-tiles" id="payfirst-tiles"></div>
+      <button class="chip" style="width:100%;justify-content:center;margin-top:6px" onclick="closePayFirst()">Cancel</button>
+    </div>
+  </div>
   <div class="overlay" id="owed-overlay" onclick="if(event.target===this)closeOwedSheet()">
     <div class="sheet">
       <div class="grab"></div>
@@ -726,6 +758,8 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
       <input class="field" id="owed-person" placeholder="From whom? — e.g. Meera"/>
       <div class="two"><input class="field amt" id="owed-amt" placeholder="₹ 0" inputmode="decimal" type="number" min="0" style="font-size:16px"/><input class="field" id="owed-date" type="date"/></div>
       <input class="field" id="owed-note" placeholder="What was this for? (optional)"/>
+      <div class="label-strong" style="margin:2px 0 6px">Given by</div>
+      <div class="chips" id="owed-pay" style="margin-bottom:12px"></div>
       <input class="field" id="owed-phone" placeholder="WhatsApp number (optional)" type="tel" inputmode="tel"/>
       <div id="owed-error" style="display:none;color:#b0472e;font-size:12px;margin:-2px 0 10px;font-weight:600"></div>
       <button class="save" style="background:var(--sage);box-shadow:0 8px 20px rgba(122,138,94,0.3)" onclick="saveOwedEntry()">Save</button>
@@ -831,6 +865,8 @@ body{font-family:var(--font);color:var(--t1);letter-spacing:-0.005em;min-height:
       <input class="field" id="owe-person" placeholder="Who do you owe? e.g. Rahul"/>
       <input class="field amt" id="owe-amt" placeholder="₹ 0" inputmode="decimal" type="number" min="0"/>
       <input class="field" id="owe-note" placeholder="Note (optional)"/>
+      <div class="label-strong" style="margin:2px 0 6px">Received by</div>
+      <div class="chips" id="owe-pay" style="margin-bottom:12px"></div>
       <div class="label-strong" style="margin:2px 0 6px">Date borrowed</div>
       <input class="field" id="owe-date" type="date"/>
       <div id="owe-error" style="display:none;color:#b0472e;font-size:12px;margin-bottom:8px"></div>
@@ -1089,6 +1125,15 @@ function renderPayChips(){
   const el=document.getElementById('addflow-pay'); if(!el)return;
   el.innerHTML=Object.keys(PAY).map(k=>`<button type="button" class="chip" style="${addPay===k?'background:var(--accent);color:#fff;border-color:var(--accent)':''}" onclick="setPay('${k}')">${PAY[k]}</button>`).join('');
 }
+const PAYICON={
+  cash:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',
+  upi:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="m9.5 10 2.5 2.5 3-4"/></svg>',
+  card:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>'
+};
+const PAYHINT={cash:'Notes & coins',upi:'GPay, PhonePe, Paytm…',card:'Debit or credit card'};
+function payTilesHTML(cur,fn){
+  return Object.keys(PAY).map(k=>`<button type="button" class="pay-tile${cur===k?' on':''}" onclick="${fn}('${k}')"><span class="ic">${PAYICON[k]}</span><span class="tx">${PAY[k]}<small>${PAYHINT[k]}</small></span></button>`).join('');
+}
 function setPay(k){ addPay=(addPay===k)?'':k; renderPayChips(); }
 function subLine(e,c){ return (e.note?esc(e.note):c.label)+(e.pay&&PAY[e.pay]?' · '+PAY[e.pay]:''); }
 function openSheet(presetCat,prefill){
@@ -1103,7 +1148,8 @@ function openSheet(presetCat,prefill){
   document.getElementById('voice-result').textContent='';
   selectCat(presetCat||'food');
   updateAmtDisplay();
-  goToStep1(true);
+  setFlowLabels(false);
+  goToStep0();
   updateShortcutCheckboxVisibility();
   document.getElementById('add-overlay').classList.add('show');
 }
@@ -1122,6 +1168,7 @@ function openEditExpense(id){
   document.getElementById('voice-result').textContent='';
   selectCat(e.cat||'other');
   updateAmtDisplay();
+  setFlowLabels(true);
   goToStep1(true);
   document.getElementById('addflow-shortcut-label').style.display='none';
   document.getElementById('add-overlay').classList.add('show');
@@ -1147,6 +1194,7 @@ function selectCat(cat){
   s2av.className='av av-'+c.cls;
   s2av.textContent=c.letter;
   document.getElementById('addflow-s2-catlbl').textContent=c.label;
+  const s0av=document.getElementById('addflow-s0-catav'); if(s0av){ s0av.className='av av-'+c.cls; s0av.textContent=c.letter; document.getElementById('addflow-s0-catlbl').textContent=c.label; }
   document.getElementById('addflow-cat-picker').querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',t.dataset.cat===cat));
 }
 function toggleCatPicker(){
@@ -1173,7 +1221,29 @@ function kpPress(key){
 function updateAmtDisplay(){
   document.getElementById('addflow-amt-display').innerHTML=fmt(parseFloat(addAmtBuf)||0).replace('₹','₹')+'<span class="addflow-cursor"></span>';
 }
+let addEditing=false;
+function setFlowLabels(editing){
+  addEditing=editing;
+  document.getElementById('addflow-lbl1').textContent=editing?'Step 1 of 2':'Step 2 of 3';
+  document.getElementById('addflow-lbl2').textContent=editing?'Step 2 of 2':'Step 3 of 3';
+  document.getElementById('addflow-pay-wrap').style.display=editing?'block':'none';
+}
+function updatePayPill(){
+  const b=document.getElementById('addflow-paypill'); if(!b)return;
+  b.style.display=addEditing?'none':'inline-flex';
+  b.textContent='Paid with '+(PAY[addPay]||'—')+' · change';
+}
+function goToStep0(){
+  document.getElementById('addflow-paytiles').innerHTML=payTilesHTML(addPay,'choosePay');
+  document.getElementById('addflow-step0').style.display='block';
+  document.getElementById('addflow-step1').style.display='none';
+  document.getElementById('addflow-step2').style.display='none';
+  document.getElementById('addflow-cat-picker').style.display='none';
+}
+function choosePay(k){ addPay=k; renderPayChips(); goToStep1(); }
 function goToStep1(skipReset){
+  document.getElementById('addflow-step0').style.display='none';
+  updatePayPill();
   document.getElementById('addflow-step1').style.display='block';
   document.getElementById('addflow-step2').style.display='none';
   document.getElementById('addflow-cat-picker').style.display='none';
@@ -1185,6 +1255,7 @@ function goToStep2(){
   document.getElementById('addflow-s2-amt').textContent=fmt(amt);
   document.getElementById('addflow-s2-reason').textContent=document.getElementById('addflow-reason').value.trim()||CATS[addSelectedCat].label;
   renderDayStrip();
+  document.getElementById('addflow-step0').style.display='none';
   document.getElementById('addflow-step1').style.display='none';
   document.getElementById('addflow-step2').style.display='block';
 }
@@ -1707,7 +1778,7 @@ function renderOwed(){
   const settled=getBackData.filter(e=>e.settled).sort((a,b)=>String(b.settleDate||b.date).localeCompare(String(a.settleDate||a.date)));
   document.getElementById('settled-toggle-label').textContent=`Settled history · ${settled.length}`;
   document.getElementById('settled-list').innerHTML=settled.length?settled.map(g=>
-    `<div class="settled-card"><div class="top"><span>${esc(g.person)}${g.note?' · '+esc(g.note):''}</span><span>${fmt(g.amt)}</span></div><div class="when">Given ${fmtDate(g.date)}${g.settleDate?' → Received '+fmtDate(g.settleDate):''}</div></div>`
+    `<div class="settled-card"><div class="top"><span>${esc(g.person)}${g.note?' · '+esc(g.note):''}</span><span>${fmt(g.amt)}</span></div><div class="when">Given ${fmtDate(g.date)}${payTag(g)}${g.settleDate?' → Received '+fmtDate(g.settleDate):''}</div></div>`
   ).join(''):`<div class="muted" style="font-size:12px;padding:4px 2px">No settled records yet</div>`;
 }
 function toggleSettledList(){
@@ -1739,7 +1810,7 @@ function openPersonView(person){
   brk.innerHTML=g.pending.length?g.pending.map(e=>{
     const remaining=e.amt-(e.settledAmt||0);
     const partial=e.settledAmt>0?` <span style="color:#a9741f;font-weight:700;cursor:pointer;text-decoration:underline" onclick="event.stopPropagation();openEditSettlement(${e.id})">· ${fmt(e.settledAmt)} received (edit)</span>`:'';
-    return `<div class="brk" style="cursor:pointer" onclick="openOwedSheet(${e.id})"><div><div class="nm">${esc(e.note||'Money lent')}${partial}</div><div class="dt">${fmtDate(e.date)}${agingBadge(e.date)}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="amt">${fmt(remaining)}</span><button class="chip" style="padding:5px 10px;font-size:11px" onclick="event.stopPropagation();openSettleModal(${e.id})">Settle</button><button class="chip-del" style="padding:0 2px" onclick="event.stopPropagation();deleteOwedEntry(${e.id})" title="Delete">×</button></div></div>`;
+    return `<div class="brk" style="cursor:pointer" onclick="openOwedSheet(${e.id})"><div><div class="nm">${esc(e.note||'Money lent')}${partial}</div><div class="dt">${fmtDate(e.date)}${payTag(e)}${agingBadge(e.date)}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="amt">${fmt(remaining)}</span><button class="chip" style="padding:5px 10px;font-size:11px" onclick="event.stopPropagation();openSettleModal(${e.id})">Settle</button><button class="chip-del" style="padding:0 2px" onclick="event.stopPropagation();deleteOwedEntry(${e.id})" title="Delete">×</button></div></div>`;
   }).join(''):`<div class="muted" style="font-size:12px">Nothing pending</div>`;
   const settled=g.settled.sort((a,b)=>String(b.settleDate||b.date).localeCompare(String(a.settleDate||a.date)));
   document.getElementById('person-settled').innerHTML=settled.length?settled.map(e=>
@@ -1777,8 +1848,32 @@ function deleteOwedEntry(id){
   });
 }
 
+/* ── Cash / UPI / Card first-step for the owed flows ── */
+let payFirstCb=null, owedPay='', owePay='';
+function askPayFirst(title,sub,cb){
+  payFirstCb=cb;
+  document.getElementById('payfirst-title').textContent=title;
+  document.getElementById('payfirst-sub').textContent=sub;
+  document.getElementById('payfirst-tiles').innerHTML=payTilesHTML('','payFirstPick');
+  document.getElementById('payfirst-overlay').classList.add('show');
+}
+function closePayFirst(){ document.getElementById('payfirst-overlay').classList.remove('show'); payFirstCb=null; }
+function payFirstPick(k){ const cb=payFirstCb; closePayFirst(); if(cb)cb(k); }
+function payRowHTML(cur,fn){
+  return Object.keys(PAY).map(k=>`<button type="button" class="chip" style="${cur===k?'background:var(--accent);color:#fff;border-color:var(--accent)':''}" onclick="${fn}('${k}')">${PAY[k]}</button>`).join('');
+}
+function renderOwedPay(){ const el=document.getElementById('owed-pay'); if(el)el.innerHTML=payRowHTML(owedPay,'setOwedPay'); }
+function setOwedPay(k){ owedPay=k; renderOwedPay(); }
+function renderOwePay(){ const el=document.getElementById('owe-pay'); if(el)el.innerHTML=payRowHTML(owePay,'setOwePay'); }
+function setOwePay(k){ owePay=k; renderOwePay(); }
+function payTag(g){ return g&&g.pay&&PAY[g.pay]?' · '+PAY[g.pay]:''; }
+
 let owedEditId=null;
 function openOwedSheet(editId){
+  if(!editId){ askPayFirst('How did you give it?','Choose one to continue',k=>{ owedPay=k; openOwedForm(null); }); return; }
+  openOwedForm(editId);
+}
+function openOwedForm(editId){
   owedEditId=editId||null;
   const title=document.getElementById('owed-sheet-title');
   if(editId){
@@ -1789,6 +1884,7 @@ function openOwedSheet(editId){
     document.getElementById('owed-date').value=e.date;
     document.getElementById('owed-note').value=e.note||'';
     document.getElementById('owed-phone').value=e.phone||'';
+    owedPay=e.pay||'';
   }else{
     title.textContent='Add money to collect';
     document.getElementById('owed-person').value='';
@@ -1797,6 +1893,7 @@ function openOwedSheet(editId){
     document.getElementById('owed-note').value='';
     document.getElementById('owed-phone').value='';
   }
+  renderOwedPay();
   document.getElementById('owed-error').style.display='none';
   document.getElementById('owed-overlay').classList.add('show');
 }
@@ -1813,16 +1910,18 @@ function saveOwedEntry(){
   if(owedEditId){
     const e=getBackData.find(g=>g.id===owedEditId);
     if(amt<(e.settledAmt||0)){ err.textContent=`Can't be less than the ${fmt(e.settledAmt)} already settled on this entry`; err.style.display='block'; return; }
-    e.person=person;e.amt=amt;e.date=date;e.note=note;e.phone=phone;
+    e.person=person;e.amt=amt;e.date=date;e.note=note;e.phone=phone; if(owedPay)e.pay=owedPay; else delete e.pay;
     if(e.expenseId){
       const ei=data.findIndex(x=>x.id===e.expenseId);
-      if(ei>-1){data[ei].name=note||('Lent to '+person);data[ei].amt=amt;data[ei].date=date;data[ei].getBackPerson=person;save();}
+      if(ei>-1){data[ei].name=note||('Lent to '+person);data[ei].amt=amt;data[ei].date=date;data[ei].getBackPerson=person; if(owedPay)data[ei].pay=owedPay; else delete data[ei].pay; save();}
     }
   }else{
     const linkedId=Date.now()+1;
-    data.unshift({id:linkedId,name:note||('Lent to '+person),amt,cat:'other',date,note:'',getBack:true,getBackPerson:person});
+    const lent={id:linkedId,name:note||('Lent to '+person),amt,cat:'other',date,note:'',getBack:true,getBackPerson:person}; if(owedPay)lent.pay=owedPay;
+    data.unshift(lent);
     save();
-    getBackData.unshift({id:Date.now(),person,amt,date,note,phone,settled:false,settledAmt:0,settleDate:null,expenseId:linkedId});
+    const rec={id:Date.now(),person,amt,date,note,phone,settled:false,settledAmt:0,settleDate:null,expenseId:linkedId}; if(owedPay)rec.pay=owedPay;
+    getBackData.unshift(rec);
   }
   saveGetBack();
   closeOwedSheet();
@@ -1869,7 +1968,8 @@ function applySettledAmt(entry,newSettledAmt,newSettleDate){
   entry.settleDate=newSettledAmt>0?(newSettleDate||entry.settleDate||todayStr()):null;
   if(wasSettled&&!entry.settled){
     const newId=Date.now();
-    data.unshift({id:newId,name:entry.note||('Lent to '+entry.person),amt:entry.amt,cat:'other',date:entry.date,note:'',getBack:true,getBackPerson:entry.person});
+    const re={id:newId,name:entry.note||('Lent to '+entry.person),amt:entry.amt,cat:'other',date:entry.date,note:'',getBack:true,getBackPerson:entry.person}; if(entry.pay)re.pay=entry.pay;
+    data.unshift(re);
     entry.expenseId=newId;
     save();
   }else if(!wasSettled&&entry.settled){
@@ -3182,8 +3282,9 @@ function oweRemaining(g){ return Math.max(0,g.amt-(g.paidAmt||0)); }
 function owePendingTotal(){ return oweData.filter(g=>!g.settled).reduce((t,g)=>t+oweRemaining(g),0); }
 function owedToMeTotal(){ return getBackData.filter(g=>!g.settled).reduce((t,g)=>t+Math.max(0,g.amt-(g.settledAmt||0)),0); }
 let oweEditingId=null, repayId=null;
-function openOweSheet(){
-  oweEditingId=null;
+function openOweSheet(){ askPayFirst('How did you receive it?','Choose one to continue',k=>{ owePay=k; openOweForm(); }); }
+function openOweForm(){
+  oweEditingId=null; renderOwePay();
   document.getElementById('owe-person').value=''; document.getElementById('owe-amt').value=''; document.getElementById('owe-note').value='';
   document.getElementById('owe-date').value=todayStr(); document.getElementById('owe-error').style.display='none';
   document.getElementById('owe-overlay').classList.add('show');
@@ -3197,7 +3298,8 @@ function saveOwe1(){
   const err=document.getElementById('owe-error');
   if(!person){ err.textContent='Please enter a name'; err.style.display='block'; return; }
   if(!amt||amt<=0){ err.textContent='Please enter a valid amount'; err.style.display='block'; return; }
-  oweData.unshift({id:Date.now(),person,amt,note,date,paidAmt:0,settled:false,settleDate:null});
+  const orec={id:Date.now(),person,amt,note,date,paidAmt:0,settled:false,settleDate:null}; if(owePay)orec.pay=owePay;
+  oweData.unshift(orec);
   saveOwe(); closeOweSheet(); renderOwe();
 }
 function openRepay(id){
@@ -3236,11 +3338,11 @@ function renderOwe(){
   listEl.innerHTML=pend.length?pend.map(g=>{
     const cls=avatarClassFor(g.person);
     const part=g.paidAmt>0?` · paid ${fmt(g.paidAmt)} of ${fmt(g.amt)}`:'';
-    return `<div class="person"><span class="av lg av-${cls}">${esc(g.person.charAt(0).toUpperCase())}</span><div class="info"><div class="nm">${esc(g.person)}</div><div class="sub">${esc(g.note||fmtDate(g.date))}${part}</div></div><div class="right" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="price">${fmt(oweRemaining(g))}</div><div style="display:flex;gap:6px"><button class="chip" style="padding:4px 10px;font-weight:700" onclick="openRepay(${g.id})">Repay</button><button class="chip-del" style="position:static" onclick="deleteOwe(${g.id})" title="Delete">×</button></div></div></div>`;
+    return `<div class="person"><span class="av lg av-${cls}">${esc(g.person.charAt(0).toUpperCase())}</span><div class="info"><div class="nm">${esc(g.person)}</div><div class="sub">${esc(g.note||fmtDate(g.date))}${payTag(g)}${part}</div></div><div class="right" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="price">${fmt(oweRemaining(g))}</div><div style="display:flex;gap:6px"><button class="chip" style="padding:4px 10px;font-weight:700" onclick="openRepay(${g.id})">Repay</button><button class="chip-del" style="position:static" onclick="deleteOwe(${g.id})" title="Delete">×</button></div></div></div>`;
   }).join(''):`<div class="muted" style="font-size:13px;padding:6px 2px 4px">Nothing pending. Tap + Add to record money you have borrowed.</div>`;
   const rep=oweData.filter(g=>g.settled).sort((a,b)=>String(b.settleDate).localeCompare(String(a.settleDate)));
   document.getElementById('owe-repaid-label').textContent='Repaid history · '+rep.length;
-  document.getElementById('owe-repaid').innerHTML=rep.length?rep.map(g=>`<div class="settled-card"><div class="top"><span>${esc(g.person)}${g.note?' · '+esc(g.note):''}</span><span>${fmt(g.amt)}</span></div><div class="when">Borrowed ${fmtDate(g.date)}${g.settleDate?' → Repaid '+fmtDate(g.settleDate):''}</div></div>`).join(''):`<div class="muted" style="font-size:12px;padding:4px 2px">No repaid records yet</div>`;
+  document.getElementById('owe-repaid').innerHTML=rep.length?rep.map(g=>`<div class="settled-card"><div class="top"><span>${esc(g.person)}${g.note?' · '+esc(g.note):''}</span><span>${fmt(g.amt)}</span></div><div class="when">Borrowed ${fmtDate(g.date)}${payTag(g)}${g.settleDate?' → Repaid '+fmtDate(g.settleDate):''}</div></div>`).join(''):`<div class="muted" style="font-size:12px;padding:4px 2px">No repaid records yet</div>`;
   // net position
   const net=mine-total, nc=document.getElementById('net-card');
   const col=net>0?'#3f7a35':net<0?'#b0472e':'var(--t3)';
