@@ -1240,7 +1240,7 @@ function goToStep0(){
   document.getElementById('addflow-step2').style.display='none';
   document.getElementById('addflow-cat-picker').style.display='none';
 }
-function choosePay(k){ addPay=k; renderPayChips(); goToStep1(); }
+function choosePay(k){ addPay=k; renderPayChips(); goToStep1(true); } // true = don't focus the reason box (keeps the number pad visible)
 function goToStep1(skipReset){
   document.getElementById('addflow-step0').style.display='none';
   updatePayPill();
